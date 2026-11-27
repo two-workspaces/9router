@@ -1,0 +1,7 @@
+{
+  "name": "9Router",
+  "short_name": "9Router Server",
+  "description": "Self-hosted AI gateway: one API for 40+ model providers, with fallback",
+  "category": "AI/ML",
+  "image": "https://raw.githubusercontent.com/two-workspaces/9router/main/icon.svg"
+}

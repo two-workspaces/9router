@@ -1,0 +1,49 @@
+{
+ "services": {
+  "60c713a8-a82a-4a3b-8afc-7a949a5e36ba": {
+   "icon": "https://raw.githubusercontent.com/two-workspaces/9router/main/icon.svg",
+   "name": "9Router",
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": "/api/health",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "repo": "https://github.com/two-workspaces/9router",
+    "rootDirectory": null
+   },
+   "variables": {
+    "PORT": {
+     "isOptional": false,
+     "description": "Port 9Router listens on. Do not change.",
+     "defaultValue": "20128"
+    },
+    "INITIAL_PASSWORD": {
+     "isOptional": false,
+     "description": "Dashboard password, generated for you. It works until you set your own under Profile in the dashboard.",
+     "defaultValue": "${{secret(24, \"abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789\")}}"
+    },
+    "BASE_URL": {
+     "isOptional": false,
+     "description": "The address you open 9Router at. Change it only when you add a custom domain, e.g. https://router.example.com.",
+     "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}"
+    }
+   },
+   "networking": {
+    "serviceDomains": {
+     "<hasDomain>:20128": {
+      "port": 20128
+     }
+    },
+    "tcpProxies": {}
+   },
+   "volumeMounts": {
+    "8f39f9fa-13b4-47ec-9c8f-4bc6aafbc157": {
+     "mountPath": "/app/data"
+    }
+   }
+  }
+ },
+ "buckets": {}
+}
