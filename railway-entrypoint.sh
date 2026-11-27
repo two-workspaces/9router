@@ -20,7 +20,9 @@ export DATA_DIR="$DATA"
 mkdir -p "$DATA"
 
 PORT="${PORT:-20128}"
-case "$PORT" in '' | *[!0-9]*) log "PORT=$PORT is not a number, using 20128"; PORT=20128 ;; esac
+case "$PORT" in '' | *[!0-9]* | ??????*) log "PORT=$PORT is not a port number, using 20128"; PORT=20128 ;; esac
+# The server runs as an unprivileged user, which can't open a port below 1024.
+if [ "$PORT" -lt 1024 ] || [ "$PORT" -gt 65535 ]; then log "PORT=$PORT is outside 1024-65535, using 20128"; PORT=20128; fi
 export PORT
 
 # 9Router (Next.js) listens on $HOSTNAME. Docker sets HOSTNAME to the container's name
@@ -105,7 +107,8 @@ reset_password() {
 # Keeps the service and its healthcheck up while saying what is wrong.
 notice() {
   log "showing a notice page until the problem is fixed"
-  NOTICE_REASON="$1" exec su-exec node node -e '
+  # NODE_OPTIONS is cleared: a bad value there is one way the server ends up here.
+  NODE_OPTIONS= NOTICE_REASON="$1" exec su-exec node node -e '
     const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>9Router is not running</title>
 <body style="font:16px/1.5 system-ui,sans-serif;max-width:40em;margin:4em auto;padding:0 1em">
@@ -148,7 +151,8 @@ while :; do
   else
     log "9Router stopped with exit code $rc after ${ran} s; starting it again."
   fi
-  if [ "$ran" -lt 20 ]; then quick=$((quick + 1)); else quick=0; fi
+  # Only failures count: shutting down from the dashboard several times is not a fault.
+  if [ "$rc" -ne 0 ] && [ "$ran" -lt 20 ]; then quick=$((quick + 1)); else quick=0; fi
   [ "$quick" -ge 5 ] && notice "last exit code $rc"
   sleep 2 & wait $! 2>/dev/null
   [ -n "$stopping" ] && exit 0
