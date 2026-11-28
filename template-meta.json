@@ -4,5 +4,6 @@
   "description": "Self-hosted AI gateway: one API for 40+ model providers, with fallback",
   "category": "AI/ML",
   "image": "https://raw.githubusercontent.com/two-workspaces/9router/main/icon.svg",
-  "id": "6568d989-51ac-4641-b96b-07113674d681"
+  "id": "6568d989-51ac-4641-b96b-07113674d681",
+  "published": true
 }
